@@ -28,6 +28,19 @@ var world_environment: Environment
 
 func _ready() -> void:
 	rng.seed = 7  # same world every run
+	# Show a loading message before the world is built
+	set_process(false)
+	var loading_layer := CanvasLayer.new()
+	var loading := Label.new()
+	loading.text = "Sahyadri Vaara\nLoading..."
+	loading.set_anchors_preset(Control.PRESET_FULL_RECT)
+	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	loading.add_theme_font_size_override("font_size", 40)
+	loading_layer.add_child(loading)
+	add_child(loading_layer)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	_setup_input()
 	_setup_light()
 	_build_ground()
@@ -58,6 +71,8 @@ func _ready() -> void:
 		add_child(bandit)
 		bandit.defeated.connect(quest.on_bandit_defeated)
 	_setup_hud()
+	set_process(true)
+	loading_layer.queue_free()
 	var extras := preload("res://scripts/extras.gd").new()
 	extras.player = player
 	add_child(extras)
@@ -256,8 +271,8 @@ func _build_sahyadri() -> void:
 	_add_box(Vector3(0, 9.5, -164), Vector3(30, 3, 1.5), stone)
 	# Waterfall (visual only)
 	_add_box(Vector3(15.2, 4, -145), Vector3(0.2, 8, 4), Color(0.6, 0.8, 0.95), false)
-	_scatter_trees(-90, -20, -190, -75, 220, Color(0.15, 0.4, 0.18))
-	_scatter_trees(32, 90, -190, -75, 200, Color(0.15, 0.4, 0.18))
+	_scatter_trees(-90, -20, -190, -75, 110, Color(0.15, 0.4, 0.18))
+	_scatter_trees(32, 90, -190, -75, 100, Color(0.15, 0.4, 0.18))
 
 func _build_river_and_bushes() -> void:
 	var river := _add_box(Vector3(22, 0.06, -128), Vector3(11, 0.04, 116), Color(0.1, 0.4, 0.55), false)
@@ -269,7 +284,7 @@ func _build_river_and_bushes() -> void:
 		var s := rng.randf_range(0.5, 1.2)
 		nature.add_clump(Vector3(x, s * 0.5, rng.randf_range(-185, -70)), Vector3(s, s * 0.8, s), Color(0.28, 0.48, 0.12))
 	var added := 0
-	while added < (400 if OS.has_feature("mobile") else 1400):
+	while added < (200 if OS.has_feature("mobile") else 500):
 		var pos := Vector3(rng.randf_range(-170, 195), 0, rng.randf_range(-195, 195))
 		var in_town: bool = abs(pos.x) < 60 and abs(pos.z) < 60
 		if in_town or abs(pos.x) < 9 or (pos.x > 14 and pos.x < 30 and pos.z < -70):
@@ -288,7 +303,7 @@ func _build_konkan() -> void:
 	for x in 3:
 		for z in 4:  # paddy fields
 			_add_box(Vector3(-95 + x * 9, 0.05, 45 + z * 9), Vector3(8, 0.1, 8), Color(0.45, 0.7, 0.2), false)
-	_scatter_trees(-168, -130, -150, 150, 180, Color(0.1, 0.5, 0.2))
+	_scatter_trees(-168, -130, -150, 150, 90, Color(0.1, 0.5, 0.2))
 
 func _build_old_city() -> void:
 	# Wadas along two streets
@@ -306,7 +321,7 @@ func _build_vidarbha() -> void:
 			_add_box(Vector3(80 + x * 12, 0.05, -20 + z * 12), Vector3(11, 0.1, 11), color, false)
 	for z in [-45, 45]:
 		_add_house(Vector3(100, 0, z), Color(0.7, 0.55, 0.38), Color(0.5, 0.35, 0.2))
-	_scatter_trees(135, 195, -150, 150, 180, Color(0.5, 0.42, 0.15))  # dry forest
+	_scatter_trees(135, 195, -150, 150, 90, Color(0.5, 0.42, 0.15))  # dry forest
 
 func _build_pilgrim_route() -> void:
 	_add_box(Vector3(0, 0.03, 110), Vector3(8, 0.06, 140), Color(0.7, 0.6, 0.45), false)  # road

@@ -80,7 +80,7 @@ func _stone_mesh() -> ArrayMesh:
 func _leaf_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 110:
+	for i in 60:
 		var out := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
 		var centre := out * rng.randf_range(0.45, 1.0)
 		var along := out.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()

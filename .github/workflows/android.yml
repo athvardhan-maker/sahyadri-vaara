@@ -54,7 +54,7 @@ jobs:
           test -s build/SahyadriVaara.apk
       - name: Export Windows game
         run: |
-          godot --headless --export-debug "Windows" build/SahyadriVaara.exe
+          godot --headless --export-release "Windows" build/SahyadriVaara.exe
           test -s build/SahyadriVaara.exe
           cd build && zip -q SahyadriVaara-Windows.zip SahyadriVaara.exe
       - name: Publish release

@@ -88,7 +88,7 @@ func _grow_grass() -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = tool.commit()
-	multi.instance_count = 2500 if OS.has_feature("mobile") else 9000
+	multi.instance_count = 1200 if OS.has_feature("mobile") else 4000
 	for i in multi.instance_count:
 		var pos := Vector3(rng.randf_range(-100, 100), 0, rng.randf_range(-100, 100))
 		if abs(pos.x) < 6 or (abs(abs(pos.x) - 26.5) < 4 and abs(pos.z) < 40):
