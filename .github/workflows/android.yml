@@ -47,6 +47,16 @@ jobs:
           godot --headless --import 2>&1 | tee import.log
           godot --headless --quit-after 600 2>&1 | tee run.log
           if grep -E "SCRIPT ERROR|Parse Error|SHADER ERROR" import.log run.log; then exit 1; fi
+      - name: Draw the game and take a screenshot
+        run: |
+          mkdir -p shot
+          start=$(date +%s)
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --audio-driver Dummy \
+            --write-movie "$PWD/shot/f.png" --fixed-fps 10 --quit-after 40 2>&1 | tee draw.log
+          echo "Seconds to load and draw 40 frames: $(( $(date +%s) - start ))"
+          cp "$(ls shot/*.png | sort | tail -1)" screenshot.png
+          if grep -E "SCRIPT ERROR|Parse Error|SHADER ERROR" draw.log; then exit 1; fi
+          rm -rf shot
       - name: Export APK
         run: |
           mkdir -p build
@@ -60,4 +70,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip --title "Sahyadri Vaara ${{ github.run_number }}"
+        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip screenshot.png --title "Sahyadri Vaara ${{ github.run_number }}"
