@@ -22,6 +22,7 @@ var textures := {
 	Color(0.45, 0.42, 0.25): "ground", Color(0.25, 0.35, 0.18): "ground", Color(0.7, 0.6, 0.45): "ground",
 }
 var rng := RandomNumberGenerator.new()
+var house_spots := []
 var nature := Nature.new()
 var sun_light: DirectionalLight3D
 var world_environment: Environment
@@ -103,7 +104,9 @@ func _ready() -> void:
 	var festival := preload("res://scripts/festival.gd").new()
 	festival.position = Vector3(0, 0, 25)
 	add_child(festival)
-	add_child(preload("res://scripts/life.gd").new())
+	var life := preload("res://scripts/life.gd").new()
+	life.houses = house_spots
+	add_child(life)
 
 func _process(_delta: float) -> void:
 	region_label.text = "%s\nHealth: %d\nStamina: %d" % [_region_name(player.position), int(player.combat.health), int(player.stamina)]
@@ -223,9 +226,30 @@ func _dress(pos: Vector3, size: Vector3, color: Color) -> void:
 	elif color == Color(0.85, 0.72, 0.52) or color == Color(0.7, 0.55, 0.38):  # stone plinth
 		nature.clad(Vector3(pos.x, 0.4, pos.z), Vector3(size.x, 0.8, size.z), Color(0.45, 0.4, 0.35), 0.4, false)
 
-func _add_house(pos: Vector3, wall: Color, roof: Color) -> void:
-	_add_box(pos + Vector3(0, 1.5, 0), Vector3(6, 3, 5), wall)
-	_add_box(pos + Vector3(0, 3.3, 0), Vector3(6, 0.6, 5), roof)
+# A hollow house; door_side is +1 (door faces east) or -1 (door faces west)
+func _add_house(pos: Vector3, wall: Color, roof: Color, door_side: float) -> void:
+	house_spots.append(pos)
+	# back wall and two side walls
+	_add_box(pos + Vector3(-door_side * 2.8, 1.5, 0), Vector3(0.4, 3, 5), wall)
+	for z in [-2.3, 2.3]:
+		_add_box(pos + Vector3(0, 1.5, z), Vector3(5.2, 3, 0.4), wall)
+	# front wall on both sides of the door, and the beam above it
+	for z in [-1.7, 1.7]:
+		_add_box(pos + Vector3(door_side * 2.8, 1.5, z), Vector3(0.4, 3, 1.6), wall)
+	_add_box(pos + Vector3(door_side * 2.8, 2.7, 0), Vector3(0.4, 0.6, 1.8), Color(0.35, 0.22, 0.12))
+	_add_box(pos + Vector3(0, 3.2, 0), Vector3(6, 0.4, 5), roof)
+	# inside: red floor, mat, cot, brass samai, water pot
+	_add_box(pos + Vector3(0, 0.02, 0), Vector3(5.2, 0.04, 4.2), Color(0.5, 0.12, 0.08), false)
+	_add_box(pos + Vector3(0, 0.06, 0.2), Vector3(1.8, 0.03, 1.4), Color(0.8, 0.65, 0.3), false)
+	_add_box(pos + Vector3(-door_side * 1.7, 0.45, -1.3), Vector3(1.6, 0.25, 1.0), Color(0.4, 0.22, 0.1), false)
+	_add_box(pos + Vector3(-door_side * 2.2, 0.5, 1.5), Vector3(0.12, 1.0, 0.12), Color(0.95, 0.72, 0.15), false)
+	_add_box(pos + Vector3(-door_side * 2.2, 1.08, 1.5), Vector3(0.32, 0.12, 0.32), Color(1.0, 0.8, 0.3), false)
+	_add_box(pos + Vector3(door_side * 1.9, 0.3, 1.5), Vector3(0.55, 0.6, 0.55), Color(0.6, 0.3, 0.2), false)
+	var lamp := OmniLight3D.new()
+	lamp.position = pos + Vector3(-door_side * 1.5, 2.2, 0.5)
+	lamp.light_color = Color(1.0, 0.75, 0.45)
+	lamp.omni_range = 4.5
+	add_child(lamp)
 
 func _add_tree(pos: Vector3, leaves: Color) -> void:
 	_add_box(pos + Vector3(0, 1.5, 0), Vector3(0.5, 3, 0.5), Color(0.35, 0.22, 0.12))
@@ -299,7 +323,7 @@ func _build_konkan() -> void:
 	water.shader = preload("res://shaders/water.gdshader")
 	(sea.get_child(0) as MeshInstance3D).material_override = water
 	for z in [-30, 0, 30]:
-		_add_house(Vector3(-120, 0, z), Color(0.65, 0.3, 0.2), Color(0.55, 0.15, 0.1))
+		_add_house(Vector3(-120, 0, z), Color(0.65, 0.3, 0.2), Color(0.55, 0.15, 0.1), 1.0)
 	for x in 3:
 		for z in 4:  # paddy fields
 			_add_box(Vector3(-95 + x * 9, 0.05, 45 + z * 9), Vector3(8, 0.1, 8), Color(0.45, 0.7, 0.2), false)
@@ -309,7 +333,8 @@ func _build_old_city() -> void:
 	# Wadas along two streets
 	for x in [-35, -18, 18, 35]:
 		for z in [-30, -12, 12, 30]:
-			_add_house(Vector3(x, 0, z), Color(0.85, 0.72, 0.52), Color(0.45, 0.2, 0.1))
+			var door := 1.0 if (x == -35 or x == 18) else -1.0  # face the street
+			_add_house(Vector3(x, 0, z), Color(0.85, 0.72, 0.52), Color(0.45, 0.2, 0.1), door)
 	# Tulsi Vrindavan
 	_add_box(Vector3(5, 0.6, -5), Vector3(1.2, 1.2, 1.2), Color(0.9, 0.85, 0.75))
 	_add_box(Vector3(5, 1.5, -5), Vector3(0.6, 0.6, 0.6), Color(0.1, 0.5, 0.15), false)
@@ -320,7 +345,7 @@ func _build_vidarbha() -> void:
 			var color := Color(0.75, 0.72, 0.6) if (x + z) % 2 == 0 else Color(0.5, 0.55, 0.2)
 			_add_box(Vector3(80 + x * 12, 0.05, -20 + z * 12), Vector3(11, 0.1, 11), color, false)
 	for z in [-45, 45]:
-		_add_house(Vector3(100, 0, z), Color(0.7, 0.55, 0.38), Color(0.5, 0.35, 0.2))
+		_add_house(Vector3(100, 0, z), Color(0.7, 0.55, 0.38), Color(0.5, 0.35, 0.2), -1.0)
 	_scatter_trees(135, 195, -150, 150, 90, Color(0.5, 0.42, 0.15))  # dry forest
 
 func _build_pilgrim_route() -> void:

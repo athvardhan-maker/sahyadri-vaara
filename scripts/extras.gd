@@ -88,7 +88,9 @@ func _ready() -> void:
 	layer.add_child(note)
 	var help := Label.new()
 	help.text = "V hero look | R style | B arrow | G fish | N weave"
-	help.position = Vector2(20, 270)
+	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	help.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	help.offset_top = 56
 	layer.add_child(help)
 
 func _part(parent: Node3D, mesh: PrimitiveMesh, pos: Vector3, color: Color) -> MeshInstance3D:

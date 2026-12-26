@@ -57,6 +57,12 @@ jobs:
           cp "$(ls shot/*.png | sort | tail -1)" screenshot.png
           if grep -E "SCRIPT ERROR|Parse Error|SHADER ERROR" draw.log; then exit 1; fi
           rm -rf shot
+      - name: Check that the hero can walk into a house
+        run: |
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --audio-driver Dummy \
+            --script res://tools/door_test.gd 2>&1 | tee door.log
+          grep "DOOR TEST PASSED" door.log
+          if grep -E "SCRIPT ERROR|Parse Error|SHADER ERROR" door.log; then exit 1; fi
       - name: Export APK
         run: |
           mkdir -p build
@@ -70,4 +76,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip screenshot.png --title "Sahyadri Vaara ${{ github.run_number }}"
+        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip screenshot.png inside.png --title "Sahyadri Vaara ${{ github.run_number }}"

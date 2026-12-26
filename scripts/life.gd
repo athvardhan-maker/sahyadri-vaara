@@ -1,6 +1,7 @@
 extends Node3D
 # Small things that make the world feel alive: grass, villagers, birds
 
+var houses := []
 var walkers := []
 var birds := []
 var time := 0.0
@@ -93,6 +94,9 @@ func _grow_grass() -> void:
 		var pos := Vector3(rng.randf_range(-100, 100), 0, rng.randf_range(-100, 100))
 		if abs(pos.x) < 6 or (abs(abs(pos.x) - 26.5) < 4 and abs(pos.z) < 40):
 			pos.x += 12.0  # keep roads clear
+		for house in houses:
+			if abs(pos.x - house.x) < 3.4 and abs(pos.z - house.z) < 2.9:
+				pos.y = -5.0  # no grass inside houses
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.3))
 		multi.set_instance_transform(i, Transform3D(basis, pos))
 	var grass := MultiMeshInstance3D.new()
