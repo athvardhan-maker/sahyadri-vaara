@@ -27,4 +27,44 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://inside.png")
 	print("DOOR TEST PASSED" if inside else "DOOR TEST FAILED")
+
+	# walk up the ramp and into the sea fort
+	player.global_position = Vector3(-150, 1.5, 170)
+	player.pivot.rotation.y = 0.0
+	for i in 20:
+		await physics_frame
+	Input.action_press("move_forward")
+	for i in 330:
+		await physics_frame
+	Input.action_release("move_forward")
+	for i in 60:
+		await physics_frame
+	pos = player.global_position
+	print("Hero position at the fort: ", pos)
+	var in_fort: bool = pos.z < 153.0 and pos.y > 1.5
+	print("FORT TEST PASSED" if in_fort else "FORT TEST FAILED")
+
+	# pictures of the fort and of the old city
+	await _picture(player, Vector3(-118, 14, 185), Vector3(-150, 2, 140), "res://fort.png")
+	await _picture(player, Vector3(6, 4, 22), Vector3(26, 1, 6), "res://city.png")
+	await _picture(player, Vector3(1.5, 1.6, 2.5), Vector3(0, 0.6, 0), "res://hero.png", true)
 	quit(0 if inside else 1)
+
+func _picture(player: CharacterBody3D, from: Vector3, at: Vector3, path: String, near_hero := false) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if near_hero:
+		player.global_position = Vector3(0, 0.95, 3)
+		for i in 20:
+			await physics_frame
+		from += player.global_position
+		at += player.global_position - Vector3(0, 0.5, 0)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.look_at_from_position(from, at)
+	camera.make_current()
+	for i in 5:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+	camera.queue_free()

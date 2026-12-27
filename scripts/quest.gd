@@ -12,9 +12,11 @@ var tracker := Label.new()
 var dialogue := Label.new()
 
 func _ready() -> void:
-	_part(Vector3(0, 0.9, 0), Vector3(0.6, 1.8, 0.4), Color(0.92, 0.9, 0.82))
-	_part(Vector3(0, 2.0, 0), Vector3(0.45, 0.45, 0.45), Color(0.55, 0.36, 0.24))
-	_part(Vector3(0, 2.35, 0), Vector3(0.6, 0.28, 0.6), Color(0.85, 0.1, 0.15))  # pheta
+	var figure := preload("res://scripts/models.gd").spawn(self, "villager", Vector3.ZERO, 1.05, 0.0)
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.85, 0.1, 0.15)
+	for part: MeshInstance3D in figure.find_children("*turban*", "MeshInstance3D", true, false):
+		part.material_override = red
 	var sign_label := Label3D.new()
 	sign_label.text = "Patil (T)"
 	sign_label.position = Vector3(0, 2.9, 0)
@@ -34,17 +36,6 @@ func _ready() -> void:
 	dialogue.add_theme_constant_override("outline_size", 8)
 	dialogue.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(dialogue)
-
-func _part(pos: Vector3, size: Vector3, color: Color) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material = mat
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.position = pos
-	add_child(instance)
 
 func _say(text: String) -> void:
 	dialogue.text = text

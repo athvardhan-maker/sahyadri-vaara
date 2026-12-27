@@ -125,11 +125,11 @@ func _sign(pos: Vector3, text: String) -> void:
 
 func _build_look() -> void:
 	# nauvari skirt and nath, shown for the female hero
-	skirt = _cone(player.model, Vector3(0, -0.45, 0), 0.6, 0.9, Color(0.1, 0.45, 0.3))
+	skirt = _cone(player.model, Vector3(0, -0.45, 0), 0.45, 0.9, Color(0.1, 0.45, 0.3))
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.04
 	ring.outer_radius = 0.07
-	nath = _part(player.model, ring, Vector3(0.1, 0.45, -0.42), Color(1.0, 0.8, 0.2))
+	nath = _part(player.model, ring, Vector3(0.06, 0.66, -0.17), Color(1.0, 0.8, 0.2))
 	nath.rotation.x = PI / 2.0
 	skirt.visible = false
 	nath.visible = false

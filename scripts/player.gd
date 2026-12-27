@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Models := preload("res://scripts/models.gd")
+
 const WALK_SPEED := 4.0
 const SPRINT_SPEED := 7.5
 const ACCELERATION := 25.0
@@ -45,21 +47,12 @@ func _ready() -> void:
 	# Placeholder hero: body, saffron pheta, and a nose marker for facing direction
 	model = Node3D.new()
 	add_child(model)
-	var body := CapsuleMesh.new()
-	body.radius = 0.4
-	body.height = 1.8
-	_add_part(body, Vector3.ZERO, Color(0.92, 0.9, 0.82))
-	var pheta := SphereMesh.new()
-	pheta.radius = 0.42
-	pheta.height = 0.45
-	_add_part(pheta, Vector3(0, 0.82, 0), Color(1.0, 0.5, 0.05))
-	var nose := BoxMesh.new()
-	nose.size = Vector3(0.15, 0.15, 0.3)
-	_add_part(nose, Vector3(0, 0.55, -0.45), Color(0.3, 0.15, 0.1))
+	var hero := Models.spawn(model, "warrior", Vector3(0, -0.9, 0), 0.8, PI)
 
 	combat = preload("res://scripts/combat.gd").new()
 	add_child(combat)
 	combat.setup(self, model)
+	_hold_weapons(hero)
 
 	# Spring arm pulls the camera closer when a wall is in the way
 	pivot = SpringArm3D.new()
@@ -87,6 +80,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# Move the model's talwar and dhal onto the animated sword and shield
+func _hold_weapons(hero: Node3D) -> void:
+	for placeholder in combat.sword.get_children() + combat.shield.get_children():
+		placeholder.visible = false
+	var blade_basis := Basis(Vector3.RIGHT, PI)
+	var shield_basis := Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -PI / 2.0)
+	for part: MeshInstance3D in Models.meshes(hero):
+		var part_name := String(part.name)
+		if part_name.contains("talwar"):
+			part.get_parent().remove_child(part)
+			combat.sword.add_child(part)
+			part.transform = Transform3D(blade_basis, -(blade_basis * Vector3(0.5, -0.04, 0.955)))
+		elif part_name.contains("dhal") or part_name.contains("shield"):
+			part.get_parent().remove_child(part)
+			combat.shield.add_child(part)
+			part.transform = Transform3D(shield_basis, -(shield_basis * Vector3(-0.52, -0.1, 1.2)))
 
 func _add_part(mesh: PrimitiveMesh, pos: Vector3, color: Color) -> void:
 	var mat := StandardMaterial3D.new()

@@ -3,6 +3,7 @@ extends Node3D
 const Player := preload("res://scripts/player.gd")
 const Dummy := preload("res://scripts/dummy.gd")
 const Bandit := preload("res://scripts/bandit.gd")
+const Models := preload("res://scripts/models.gd")
 const Nature := preload("res://scripts/nature.gd")
 const HALF := 200.0  # world is 400 x 400 metres
 
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_build_vidarbha()
 	_build_pilgrim_route()
 	_build_river_and_bushes()
+	_add_fort()
 	add_child(nature)
 	nature.build()
 	_add_water_sound(Vector3(15.5, 2, -145))
@@ -226,6 +228,26 @@ func _dress(pos: Vector3, size: Vector3, color: Color) -> void:
 	elif color == Color(0.85, 0.72, 0.52) or color == Color(0.7, 0.55, 0.38):  # stone plinth
 		nature.clad(Vector3(pos.x, 0.4, pos.z), Vector3(size.x, 0.8, size.z), Color(0.45, 0.4, 0.35), 0.4, false)
 
+func _add_wada(pos: Vector3, door_side: float) -> void:
+	house_spots.append(pos)
+	# sunk a little so the plinth is level with the street
+	var wada := Models.spawn(self, "wada", pos + Vector3(0, -0.45, 0), 1.35, door_side * PI / 2.0)
+	Models.make_solid(wada, ["wada_door"], ["foundation", "tulsi_plant", "window"])
+	_furnish(pos, door_side)
+
+func _add_fort() -> void:
+	var fort := Models.spawn(self, "fort", Vector3(-150, 0.5, 140), 1.6, 0.0)
+	Models.make_solid(fort, ["door", "surrounding_sea"], ["npc", "water", "flag", "shrub", "tulsi"])
+	var sea := _add_box(Vector3(-166, 0.03, 140), Vector3(66, 0.04, 70), Color(0.1, 0.4, 0.55), false)
+	var water := ShaderMaterial.new()
+	water.shader = preload("res://shaders/water.gdshader")
+	(sea.get_child(0) as MeshInstance3D).material_override = water
+	# stone ramp from the shore up onto the gatehouse
+	var angle := atan(5.0 / 14.0)
+	var centre := Vector3(-150, 2.5, 162) - Vector3(0, cos(angle), sin(angle)) * 0.25
+	var ramp := _add_box(centre, Vector3(3.5, 0.5, Vector2(14, 5).length()), Color(0.3, 0.28, 0.26))
+	ramp.rotation.x = angle
+
 # A hollow house; door_side is +1 (door faces east) or -1 (door faces west)
 func _add_house(pos: Vector3, wall: Color, roof: Color, door_side: float) -> void:
 	house_spots.append(pos)
@@ -238,6 +260,9 @@ func _add_house(pos: Vector3, wall: Color, roof: Color, door_side: float) -> voi
 		_add_box(pos + Vector3(door_side * 2.8, 1.5, z), Vector3(0.4, 3, 1.6), wall)
 	_add_box(pos + Vector3(door_side * 2.8, 2.7, 0), Vector3(0.4, 0.6, 1.8), Color(0.35, 0.22, 0.12))
 	_add_box(pos + Vector3(0, 3.2, 0), Vector3(6, 0.4, 5), roof)
+	_furnish(pos, door_side)
+
+func _furnish(pos: Vector3, door_side: float) -> void:
 	# inside: red floor, mat, cot, brass samai, water pot
 	_add_box(pos + Vector3(0, 0.02, 0), Vector3(5.2, 0.04, 4.2), Color(0.5, 0.12, 0.08), false)
 	_add_box(pos + Vector3(0, 0.06, 0.2), Vector3(1.8, 0.03, 1.4), Color(0.8, 0.65, 0.3), false)
@@ -311,7 +336,7 @@ func _build_river_and_bushes() -> void:
 	while added < (200 if OS.has_feature("mobile") else 500):
 		var pos := Vector3(rng.randf_range(-170, 195), 0, rng.randf_range(-195, 195))
 		var in_town: bool = abs(pos.x) < 60 and abs(pos.z) < 60
-		if in_town or abs(pos.x) < 9 or (pos.x > 14 and pos.x < 30 and pos.z < -70):
+		if (pos.x < -112 and pos.z > 100) or in_town or abs(pos.x) < 9 or (pos.x > 14 and pos.x < 30 and pos.z < -70):
 			continue
 		var s := rng.randf_range(0.3, 0.9)
 		nature.add_clump(pos + Vector3.UP * s * 0.4, Vector3(s, s * 0.7, s), Color(0.2, 0.38, 0.1))
@@ -327,14 +352,14 @@ func _build_konkan() -> void:
 	for x in 3:
 		for z in 4:  # paddy fields
 			_add_box(Vector3(-95 + x * 9, 0.05, 45 + z * 9), Vector3(8, 0.1, 8), Color(0.45, 0.7, 0.2), false)
-	_scatter_trees(-168, -130, -150, 150, 90, Color(0.1, 0.5, 0.2))
+	_scatter_trees(-168, -130, -150, 95, 90, Color(0.1, 0.5, 0.2))
 
 func _build_old_city() -> void:
 	# Wadas along two streets
 	for x in [-35, -18, 18, 35]:
 		for z in [-30, -12, 12, 30]:
 			var door := 1.0 if (x == -35 or x == 18) else -1.0  # face the street
-			_add_house(Vector3(x, 0, z), Color(0.85, 0.72, 0.52), Color(0.45, 0.2, 0.1), door)
+			_add_wada(Vector3(x, 0, z), door)
 	# Tulsi Vrindavan
 	_add_box(Vector3(5, 0.6, -5), Vector3(1.2, 1.2, 1.2), Color(0.9, 0.85, 0.75))
 	_add_box(Vector3(5, 1.5, -5), Vector3(0.6, 0.6, 0.6), Color(0.1, 0.5, 0.15), false)

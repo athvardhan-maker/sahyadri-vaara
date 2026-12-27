@@ -1,6 +1,8 @@
 extends Node3D
 # Small things that make the world feel alive: grass, villagers, birds
 
+const Models := preload("res://scripts/models.gd")
+
 var houses := []
 var walkers := []
 var birds := []
@@ -46,19 +48,13 @@ func _add_villager(pos: Vector3, cloth: Color) -> void:
 	var person := Node3D.new()
 	person.position = pos
 	add_child(person)
-	var skin := Color(0.55, 0.36, 0.24)
-	_part(person, _capsule(0.25, 0.9), Vector3(0, 1.15, 0), cloth)
-	_part(person, _sphere(0.17), Vector3(0, 1.75, 0), skin)
-	_part(person, _sphere(0.18), Vector3(0, 1.88, 0.02), cloth.darkened(0.3))
-	var limbs := []
-	for side in [-1.0, 1.0]:
-		for data in [[0.13, 0.8, 0.1, Color(0.9, 0.87, 0.8)], [0.32, 1.45, 0.07, skin]]:  # leg, arm
-			var joint := Node3D.new()
-			joint.position = Vector3(side * data[0], data[1], 0)
-			person.add_child(joint)
-			_part(joint, _capsule(data[2], 0.75), Vector3(0, -0.37, 0), data[3])
-			limbs.append(joint)
-	walkers.append({"node": person, "limbs": limbs, "home": pos.z, "dir": 1.0 if rng.randf() > 0.5 else -1.0, "speed": rng.randf_range(0.8, 1.5)})
+	var figure := Models.spawn(person, "villager", Vector3.ZERO, 0.95, PI)
+	var kurta := StandardMaterial3D.new()
+	kurta.albedo_color = cloth
+	for part: MeshInstance3D in Models.meshes(figure):
+		if String(part.name).contains("kurta") or String(part.name).contains("arm"):
+			part.material_override = kurta
+	walkers.append({"node": person, "home": pos.z, "dir": 1.0 if rng.randf() > 0.5 else -1.0, "speed": rng.randf_range(0.8, 1.5)})
 
 func _add_bird() -> void:
 	var bird := Node3D.new()
@@ -115,12 +111,7 @@ func _process(delta: float) -> void:
 		if abs(person.position.z - walker["home"]) > 10.0:
 			walker["dir"] = -sign(person.position.z - walker["home"])
 		person.rotation.y = 0.0 if direction < 0.0 else PI
-		var swing := sin(time * speed * 4.0) * 0.5
-		var limbs: Array = walker["limbs"]
-		limbs[0].rotation.x = swing
-		limbs[1].rotation.x = -swing
-		limbs[2].rotation.x = -swing
-		limbs[3].rotation.x = swing
+		person.position.y = abs(sin(time * speed * 4.0)) * 0.06  # walking bob
 	for data in birds:
 		var bird: Node3D = data["node"]
 		var angle: float = data["phase"] + time * 8.0 / data["radius"]
