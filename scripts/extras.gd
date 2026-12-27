@@ -16,6 +16,7 @@ const STYLES := [
 	["Paika Akhada", 1.15, 2.8, 1.0, 0.15, 1.2],
 	["Malla Yuddha", 1.5, 1.8, 1.1, 0.3, 0.15],
 ]
+const Models := preload("res://scripts/models.gd")
 const TARGET := Vector3(8, 1.5, -22)
 const LOOM := Vector3(10, 0, 38)
 const POLE := Vector3(-10, 0, 8)
@@ -38,9 +39,12 @@ var time := 0.0
 var dancers := []
 var note := Label.new()
 var note_time := 0.0
+var talwar_parts := []
+var lathi := Node3D.new()
 
 func _ready() -> void:
 	_build_look()
+	_build_lathi()
 	var gold := Color(0.95, 0.72, 0.15)
 	# Archery target
 	_box(self, TARGET, Vector3(1.6, 1.6, 0.2), Color.WHITE)
@@ -134,6 +138,22 @@ func _build_look() -> void:
 	skirt.visible = false
 	nath.visible = false
 
+func _build_lathi() -> void:
+	for part in player.combat.sword.get_children():
+		if part.visible:
+			talwar_parts.append(part)
+	player.combat.sword.add_child(lathi)
+	var source := Models.spawn(self, "lathi", Vector3(-8, 0, -12), 0.85, 0.0)
+	_sign(Vector3(-8, 2.4, -12), "Lathi Guru (R: shaili)")
+	var blade_basis := Basis(Vector3.RIGHT, PI)
+	for part: MeshInstance3D in Models.meshes(source):
+		if String(part.name).contains("lathi"):
+			var copy := MeshInstance3D.new()
+			copy.mesh = part.mesh
+			copy.transform = Transform3D(blade_basis, -(blade_basis * Vector3(0.54, -0.1, 1.0)))
+			lathi.add_child(copy)
+	lathi.visible = false
+
 func _say(text: String) -> void:
 	note.text = text
 	note_time = 4.0
@@ -145,7 +165,11 @@ func _apply_style() -> void:
 	combat.reach = data[2]
 	combat.time_multiplier = data[3]
 	combat.guard = data[4]
-	combat.sword.scale = Vector3(1, 1, data[5])
+	var stick: bool = data[0] in ["Lathi Khela", "Silambam"]
+	for part in talwar_parts:
+		part.visible = not stick
+	lathi.visible = stick
+	combat.sword.scale = Vector3.ONE if stick else Vector3(1, 1, data[5])
 	_say("Shaili: %s" % data[0])
 
 func on_enemy_defeated() -> void:

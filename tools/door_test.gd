@@ -47,6 +47,9 @@ func _run() -> void:
 	# pictures of the fort and of the old city
 	await _picture(player, Vector3(-118, 14, 185), Vector3(-150, 2, 140), "res://fort.png")
 	await _picture(player, Vector3(6, 4, 22), Vector3(26, 1, 6), "res://city.png")
+	await _picture(player, Vector3(-55, 16, -12), Vector3(-82, 1, -48), "res://village.png")
+	await _picture(player, Vector3(12, 8, 162), Vector3(0, 5, 188), "res://temple.png")
+	await _picture(player, Vector3(75, 3, 18), Vector3(70, 0, 4), "res://raiders.png")
 	await _picture(player, Vector3(1.5, 1.6, 2.5), Vector3(0, 0.6, 0), "res://hero.png", true)
 	quit(0 if inside else 1)
 

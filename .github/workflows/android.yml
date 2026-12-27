@@ -76,4 +76,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip screenshot.png inside.png fort.png city.png hero.png --title "Sahyadri Vaara ${{ github.run_number }}"
+        run: gh release create "build-${{ github.run_number }}" build/SahyadriVaara.apk build/SahyadriVaara-Windows.zip screenshot.png inside.png fort.png city.png hero.png village.png temple.png raiders.png --title "Sahyadri Vaara ${{ github.run_number }}"

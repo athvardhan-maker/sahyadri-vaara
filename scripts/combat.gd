@@ -30,12 +30,12 @@ var shield: Node3D
 func setup(owner_body: CharacterBody3D, model: Node3D) -> void:
 	player = owner_body
 	sword = Node3D.new()
-	sword.position = Vector3(0.55, 0.1, -0.1)
+	sword.position = Vector3(0.37, -0.03, -0.1)
 	model.add_child(sword)
 	_box(sword, Vector3(0.08, 0.04, 1.1), Vector3(0, 0, -0.65), Color(0.8, 0.82, 0.85))
 	_box(sword, Vector3(0.3, 0.08, 0.08), Vector3(0, 0, -0.08), Color(0.8, 0.6, 0.2))
 	shield = Node3D.new()
-	shield.position = Vector3(-0.55, 0.1, 0)
+	shield.position = Vector3(-0.4, 0.05, -0.05)
 	model.add_child(shield)
 	_box(shield, Vector3(0.6, 0.6, 0.1), Vector3.ZERO, Color(0.4, 0.2, 0.1))
 
@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	_pose()
 
 func _pose() -> void:
-	shield.position = Vector3(-0.15, 0.3, -0.55) if blocking else Vector3(-0.55, 0.1, 0)
+	shield.position = Vector3(-0.15, 0.3, -0.55) if blocking else Vector3(-0.4, 0.05, -0.05)
 	sword.rotation = Vector3.ZERO
 	if attack_time > 0.0:
 		var progress := 1.0 - attack_time / attack_length

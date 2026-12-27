@@ -90,5 +90,5 @@ func _process(delta: float) -> void:
 	var height := -cos(time_of_day * TAU)  # -1 midnight, 1 noon
 	var daylight: float = clamp(height + 0.3, 0.0, 1.0)
 	sun.rotation_degrees.x = -max(height, 0.12) * 65.0
-	sun.light_energy = 0.1 + 1.3 * daylight
+	sun.light_energy = 0.1 + 0.75 * daylight
 	environment.background_energy_multiplier = 0.15 + 0.85 * daylight

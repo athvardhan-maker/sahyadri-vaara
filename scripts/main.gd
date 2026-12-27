@@ -53,6 +53,8 @@ func _ready() -> void:
 	_build_pilgrim_route()
 	_build_river_and_bushes()
 	_add_fort()
+	_add_village()
+	_add_props()
 	add_child(nature)
 	nature.build()
 	_add_water_sound(Vector3(15.5, 2, -145))
@@ -145,7 +147,7 @@ func _setup_light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, 40, 0)
 	sun.light_color = Color(1.0, 0.85, 0.6)
-	sun.light_energy = 1.4
+	sun.light_energy = 0.85
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -164,15 +166,15 @@ func _setup_light() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.7
+	env.ambient_light_energy = 0.4
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = true
+	env.glow_enabled = false
 	env.ssr_enabled = true  # water reflections (Forward+ only)
 	env.ssao_enabled = true  # visible with the Forward+ renderer on a computer
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.9, 0.8, 0.68)
 	env.fog_sky_affect = 0.2
-	env.fog_density = 0.004
+	env.fog_density = 0.0025
 	var world := WorldEnvironment.new()
 	world.environment = env
 	world_environment = env
@@ -228,11 +230,20 @@ func _dress(pos: Vector3, size: Vector3, color: Color) -> void:
 	elif color == Color(0.85, 0.72, 0.52) or color == Color(0.7, 0.55, 0.38):  # stone plinth
 		nature.clad(Vector3(pos.x, 0.4, pos.z), Vector3(size.x, 0.8, size.z), Color(0.45, 0.4, 0.35), 0.4, false)
 
-func _add_wada(pos: Vector3, door_side: float) -> void:
+func _add_village() -> void:
+	var village := Models.spawn(self, "village", Vector3(-80, 0.07, -45), 1.2, 0.0)
+	Models.make_solid(village, ["door"], ["ground", "path", "plinth", "base", "tulsi", "lamp", "post", "crown", "eave"])
+
+func _add_props() -> void:
+	for spot in [Vector3(-16, 0, 18), Vector3(40, 0, 62), Vector3(-66, 0, -12)]:
+		var props := Models.spawn(self, "props", spot, 1.0, 0.0)
+		Models.make_solid(props, [], ["crown"])
+
+func _add_wada(pos: Vector3, door_side: float, model_name := "wada") -> void:
 	house_spots.append(pos)
 	# sunk a little so the plinth is level with the street
-	var wada := Models.spawn(self, "wada", pos + Vector3(0, -0.45, 0), 1.35, door_side * PI / 2.0)
-	Models.make_solid(wada, ["wada_door"], ["foundation", "tulsi_plant", "window"])
+	var wada := Models.spawn(self, model_name, pos + Vector3(0, -0.45, 0), 1.35, door_side * PI / 2.0)
+	Models.make_solid(wada, ["wada_door", "front_door"], ["foundation", "plinth", "tulsi_plant", "window", "lamp"])
 	_furnish(pos, door_side)
 
 func _add_fort() -> void:
@@ -336,7 +347,7 @@ func _build_river_and_bushes() -> void:
 	while added < (200 if OS.has_feature("mobile") else 500):
 		var pos := Vector3(rng.randf_range(-170, 195), 0, rng.randf_range(-195, 195))
 		var in_town: bool = abs(pos.x) < 60 and abs(pos.z) < 60
-		if (pos.x < -112 and pos.z > 100) or in_town or abs(pos.x) < 9 or (pos.x > 14 and pos.x < 30 and pos.z < -70):
+		if (pos.x < -112 and pos.z > 100) or (pos.x < -52 and pos.x > -108 and pos.z < -18 and pos.z > -72) or in_town or abs(pos.x) < 9 or (pos.x > 14 and pos.x < 30 and pos.z < -70):
 			continue
 		var s := rng.randf_range(0.3, 0.9)
 		nature.add_clump(pos + Vector3.UP * s * 0.4, Vector3(s, s * 0.7, s), Color(0.2, 0.38, 0.1))
@@ -359,7 +370,7 @@ func _build_old_city() -> void:
 	for x in [-35, -18, 18, 35]:
 		for z in [-30, -12, 12, 30]:
 			var door := 1.0 if (x == -35 or x == 18) else -1.0  # face the street
-			_add_wada(Vector3(x, 0, z), door)
+			_add_wada(Vector3(x, 0, z), door, "sv_wada" if (z == 12 or z == -30) else "wada")
 	# Tulsi Vrindavan
 	_add_box(Vector3(5, 0.6, -5), Vector3(1.2, 1.2, 1.2), Color(0.9, 0.85, 0.75))
 	_add_box(Vector3(5, 1.5, -5), Vector3(0.6, 0.6, 0.6), Color(0.1, 0.5, 0.15), false)
@@ -370,7 +381,7 @@ func _build_vidarbha() -> void:
 			var color := Color(0.75, 0.72, 0.6) if (x + z) % 2 == 0 else Color(0.5, 0.55, 0.2)
 			_add_box(Vector3(80 + x * 12, 0.05, -20 + z * 12), Vector3(11, 0.1, 11), color, false)
 	for z in [-45, 45]:
-		_add_house(Vector3(100, 0, z), Color(0.7, 0.55, 0.38), Color(0.5, 0.35, 0.2), -1.0)
+		_add_wada(Vector3(100, 0, z), -1.0, "sv_wada")
 	_scatter_trees(135, 195, -150, 150, 90, Color(0.5, 0.42, 0.15))  # dry forest
 
 func _build_pilgrim_route() -> void:
@@ -379,8 +390,5 @@ func _build_pilgrim_route() -> void:
 		for x in [-6, 6]:
 			_add_box(Vector3(x, 2, z), Vector3(0.15, 4, 0.15), Color(0.35, 0.22, 0.12))
 			_add_box(Vector3(x + 0.6, 3.6, z), Vector3(1.2, 0.7, 0.05), Color(1.0, 0.45, 0.0), false)
-	# Temple with shikhara
-	var stone := Color(0.6, 0.55, 0.5)
-	_add_box(Vector3(0, 2.5, 188), Vector3(14, 5, 10), stone)
-	for i in 4:
-		_add_box(Vector3(0, 5.75 + i * 1.5, 188), Vector3(8 - i * 2, 1.5, 6 - i * 1.4), stone)
+	# Temple with shikhara, facing the pilgrims
+	Models.make_solid(Models.spawn(self, "temple", Vector3(0, 0, 188), 2.5, PI), [], [])

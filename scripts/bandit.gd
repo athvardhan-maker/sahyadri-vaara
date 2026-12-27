@@ -6,28 +6,30 @@ const LEASH := 12.0
 
 signal defeated
 
+const Models := preload("res://scripts/models.gd")
+
+var overlay := StandardMaterial3D.new()
 var home := Vector3.ZERO
 var speed := 3.2
 
 func _ready() -> void:
 	super()
 	home = position
-	_box(Vector3(0.6, 0.25, 0.6), Vector3(0, 1.0, 0), Color(0.08, 0.06, 0.06))  # turban
-	_box(Vector3(0.07, 0.07, 1.0), Vector3(0.5, 0.1, -0.5), Color(0.75, 0.75, 0.78))  # sword
-
-func _box(size: Vector3, pos: Vector3, color: Color) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material = mat
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.position = pos
-	add_child(instance)
+	for child in get_children():
+		if child is MeshInstance3D:
+			child.visible = false  # the plain cylinder body
+	var figure := Models.spawn(self, "raider", Vector3(0, -0.9, 0), 0.85, PI)
+	overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	overlay.albedo_color = Color(0, 0, 0, 0)
+	for part: MeshInstance3D in Models.meshes(figure):
+		part.material_overlay = overlay
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	# red before a strike, blue when stunned, dark for shadows and the boss
+	var tint := material.albedo_color
+	tint.a = 0.0 if tint.is_equal_approx(Color(0.5, 0.35, 0.2)) else 0.55
+	overlay.albedo_color = tint
 	var offset: Vector3 = player.global_position - global_position
 	if abs(offset.y) > 2.0:
 		return
